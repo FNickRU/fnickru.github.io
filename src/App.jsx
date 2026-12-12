@@ -38,35 +38,62 @@ function InstagramIcon() {
 }
 
 function TerminalCard() {
+  const [history, setHistory] = useState([
+    { command: "whoami", output: "Stanislav Maiorov / Backend Developer" },
+    { command: "stack", output: "Erlang · C++ · Elixir · MySQL" },
+    { command: "location", output: "Tokyo, Japan" },
+  ]);
+  const [input, setInput] = useState("");
+
+  const runCommand = (rawCommand) => {
+    const command = rawCommand.trim().toLowerCase();
+    if (!command) return;
+    const responses = {
+      whoami: "Stanislav Maiorov / Backend Developer",
+      stack: "Erlang · C++ · Elixir · MySQL",
+      location: "Tokyo, Japan",
+      help: "Available commands: whoami, stack, location, help, clear",
+      clear: null,
+    };
+    if (command === "clear") {
+      setHistory([]);
+    } else {
+      setHistory((items) => [...items, {
+        command: rawCommand.trim(),
+        output: responses[command] ?? `command not found: ${command}. Try 'help'.`,
+      }]);
+    }
+    setInput("");
+  };
+
   return (
-    <section className="terminal-card" aria-label="Developer profile summary">
+    <section className="terminal-card" aria-label="Interactive developer terminal">
       <div className="terminal-topbar">
-        <div className="terminal-lights" aria-hidden="true">
-          <span />
-          <span />
-          <span />
-        </div>
-        <span className="terminal-caption">profile — zsh</span>
-        <span className="terminal-status" aria-hidden="true">● online</span>
+        <div className="terminal-lights" aria-hidden="true"><span /><span /><span /></div>
+        <span className="terminal-caption">stanislav@tokyo — zsh</span>
+        <span className="terminal-status">● interactive</span>
       </div>
-      <div className="terminal-body">
-        <p className="terminal-line">
-          <span className="terminal-prompt">$</span>
-          <span className="terminal-command">whoami</span>
-        </p>
-        <p className="terminal-output">Stanislav Maiorov <span className="terminal-muted">/</span> Backend Developer</p>
-
-        <p className="terminal-line">
-          <span className="terminal-prompt">$</span>
-          <span className="terminal-command">stack</span>
-        </p>
-        <p className="terminal-output">Erlang <span className="terminal-separator">·</span> C++ <span className="terminal-separator">·</span> Elixir <span className="terminal-separator">·</span> MySQL</p>
-
-        <p className="terminal-line">
-          <span className="terminal-prompt">$</span>
-          <span className="terminal-command">location</span>
-        </p>
-        <p className="terminal-output">Tokyo, Japan <span className="terminal-cursor" aria-hidden="true" /></p>
+      <div className="terminal-body" aria-live="polite">
+        {history.map((entry, index) => (
+          <div className="terminal-entry" key={`${index}-${entry.command}`}>
+            <p className="terminal-line"><span className="terminal-prompt">$</span><span className="terminal-command">{entry.command}</span></p>
+            <p className="terminal-output">{entry.output}</p>
+          </div>
+        ))}
+        <form className="terminal-input-line" onSubmit={(event) => { event.preventDefault(); runCommand(input); }}>
+          <label className="terminal-prompt" htmlFor="terminal-command-input">$</label>
+          <input
+            id="terminal-command-input"
+            aria-label="Terminal command"
+            autoComplete="off"
+            autoCapitalize="none"
+            spellCheck="false"
+            value={input}
+            onChange={(event) => setInput(event.target.value)}
+            placeholder="type 'help' and press Enter"
+          />
+          <button type="submit" aria-label="Run command">↵</button>
+        </form>
       </div>
     </section>
   );
@@ -87,9 +114,6 @@ function App() {
   return (
     <main className="page-shell">
       <header className="topbar">
-        <a className="wordmark" href="/" aria-label="Home">
-          SM<span>.</span>
-        </a>
         <div className="topbar-actions">
           <a
             className="icon-link github-link"
@@ -139,9 +163,6 @@ function App() {
       </section>
 
       <footer className="footer">
-        <a className="email-link" href={`mailto:${site.email}`}>
-          {site.email}
-        </a>
         <nav className="social-links" aria-label="Social links">
           <a href={site.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn">
             <LinkedInIcon />
