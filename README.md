@@ -1,6 +1,7 @@
 # fnickru.github.io
 
 Personal website built with React and Vite, published through GitHub Pages.
+Vibe-coded by ChatGPT, almost no human input found.
 
 ## Local development
 
