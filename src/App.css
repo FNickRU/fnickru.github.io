@@ -30,24 +30,41 @@
   color: var(--accent);
 }
 
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.icon-link,
 .theme-toggle {
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
   border: 1px solid var(--border);
   border-radius: 50%;
   background: var(--surface);
   color: var(--text);
-  font: inherit;
-  font-size: 1.15rem;
-  cursor: pointer;
-  transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+  transition: background 160ms ease, border-color 160ms ease, color 160ms ease, transform 160ms ease;
 }
 
+.icon-link svg {
+  width: 21px;
+  height: 21px;
+}
+
+.theme-toggle {
+  font: inherit;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.icon-link:hover,
 .theme-toggle:hover {
   transform: translateY(-2px);
   border-color: var(--accent);
+  color: var(--accent);
 }
 
 .intro {
@@ -129,7 +146,7 @@ h1 {
 
 .button-primary {
   background: var(--accent);
-  color: #fff;
+  color: var(--button-text);
 }
 
 .button-primary:hover {
@@ -144,6 +161,7 @@ h1 {
 
 .button-secondary:hover {
   border-color: var(--accent);
+  color: var(--accent);
 }
 
 .footer {
@@ -157,26 +175,49 @@ h1 {
   font-size: 0.84rem;
 }
 
-.email-link,
-.social-links a {
+.email-link {
   color: inherit;
   text-decoration: none;
   transition: color 160ms ease;
 }
 
-.email-link:hover,
-.social-links a:hover {
+.email-link:hover {
   color: var(--accent);
 }
 
 .social-links {
   display: flex;
-  flex-wrap: wrap;
-  gap: 24px;
+  align-items: center;
+  gap: 12px;
 }
 
 .social-links a {
-  white-space: nowrap;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  color: var(--muted);
+  transition: color 160ms ease, background 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.social-links svg {
+  width: 20px;
+  height: 20px;
+}
+
+.social-links a:hover {
+  color: var(--accent);
+  background: var(--surface);
+  border-color: var(--border);
+  transform: translateY(-2px);
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
 }
 
 @media (max-width: 600px) {
@@ -197,10 +238,6 @@ h1 {
     flex-direction: column;
     justify-content: center;
     padding: 24px 0;
-  }
-
-  .social-links {
-    gap: 18px;
   }
 }
 
