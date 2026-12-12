@@ -37,6 +37,41 @@ function InstagramIcon() {
   );
 }
 
+function TerminalCard() {
+  return (
+    <section className="terminal-card" aria-label="Developer profile summary">
+      <div className="terminal-topbar">
+        <div className="terminal-lights" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </div>
+        <span className="terminal-caption">profile — zsh</span>
+        <span className="terminal-status" aria-hidden="true">● online</span>
+      </div>
+      <div className="terminal-body">
+        <p className="terminal-line">
+          <span className="terminal-prompt">$</span>
+          <span className="terminal-command">whoami</span>
+        </p>
+        <p className="terminal-output">Stanislav Maiorov <span className="terminal-muted">/</span> Backend Developer</p>
+
+        <p className="terminal-line">
+          <span className="terminal-prompt">$</span>
+          <span className="terminal-command">stack</span>
+        </p>
+        <p className="terminal-output">Erlang <span className="terminal-separator">·</span> C++ <span className="terminal-separator">·</span> Elixir <span className="terminal-separator">·</span> MySQL</p>
+
+        <p className="terminal-line">
+          <span className="terminal-prompt">$</span>
+          <span className="terminal-command">location</span>
+        </p>
+        <p className="terminal-output">Tokyo, Japan <span className="terminal-cursor" aria-hidden="true" /></p>
+      </div>
+    </section>
+  );
+}
+
 function App() {
   const [theme, setTheme] = useState(getInitialTheme);
 
@@ -79,24 +114,28 @@ function App() {
       </header>
 
       <section className="intro" aria-labelledby="intro-title">
-        <p className="eyebrow">
-          <span className="status-dot" />
-          {site.location}
-        </p>
-        <h1 id="intro-title">
-          Hi, I’m <span className="name-highlight">Stanislav.</span>
-        </h1>
-        <p className="role">{site.role}</p>
-        <p className="tagline">{site.tagline}</p>
+        <div className="intro-copy">
+          <p className="eyebrow">
+            <span className="status-dot" />
+            {site.location}
+          </p>
+          <h1 id="intro-title">
+            Hi, I’m <span className="name-highlight">Stanislav.</span>
+          </h1>
+          <p className="role">{site.role}</p>
+          <p className="tagline">{site.tagline}</p>
 
-        <div className="actions">
-          <a className="button button-primary" href={`mailto:${site.email}`}>
-            Get in touch <span aria-hidden="true">↗</span>
-          </a>
-          <a className="button button-secondary" href={site.cvPath} target="_blank" rel="noreferrer">
-            View CV (2026/Dec) <span aria-hidden="true">↗</span>
-          </a>
+          <div className="actions">
+            <a className="button button-primary" href={`mailto:${site.email}`}>
+              Get in touch <span aria-hidden="true">↗</span>
+            </a>
+            <a className="button button-secondary" href={site.cvPath} target="_blank" rel="noreferrer">
+              View CV (2026/Dec) <span aria-hidden="true">↗</span>
+            </a>
+          </div>
         </div>
+
+        <TerminalCard />
       </section>
 
       <footer className="footer">
