@@ -7,13 +7,18 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 concurrency:
-  group: update-cv
+  group: github-pages
   cancel-in-progress: false
 
 jobs:
-  export:
+  export-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -50,7 +55,7 @@ jobs:
 
           mv "${temporary}" "${output}"
 
-      - name: Commit updated CV
+      - name: Commit updated CV when it changed
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
@@ -59,8 +64,28 @@ jobs:
 
           if git diff --cached --quiet; then
             echo "CV is already up to date."
-            exit 0
+          else
+            git commit -m "chore: update CV from Google Docs"
+            git push
           fi
 
-          git commit -m "chore: update CV from Google Docs"
-          git push
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build website
+        run: npm run build
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
