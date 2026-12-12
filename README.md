@@ -1,70 +1,36 @@
-# GitHub Codespaces ♥️ React
+# fnickru.github.io
 
-Welcome to your shiny new Codespace running React! We've got everything fired up and running for you to explore React.
+Personal website built with React and Vite, published through GitHub Pages.
 
-You've got a blank canvas to work on from a git perspective as well. There's a single initial commit with the what you're seeing right now - where you go from here is up to you!
+## Local development
 
-Everything you do here is contained within this one codespace. There is no repository on GitHub yet. If and when you’re ready you can click "Publish Branch" and we’ll create your repository and push up your project. If you were just exploring then and have no further need for this code then you can simply delete your codespace and it's gone forever.
+Install dependencies with npm ci, then start the development server with npm start. For a production build, run npm run build.
 
-This project was bootstrapped for you with [Vite](https://vitejs.dev/).
+## Site configuration
 
-## Available Scripts
+Personal details and social links are configured in src/config/site.js.
 
-In the project directory, you can run:
+The site supports light and dark themes. On a first visit it follows the operating-system preference; after a manual change it remembers the visitor's choice in local storage.
 
-### `npm start`
+## Deployment
 
-We've already run this for you in the `Codespaces: server` terminal window below. If you need to stop the server for any reason you can just run `npm start` again to bring it back online.
+The Deploy website workflow builds the Vite application and publishes the dist directory to GitHub Pages whenever main changes. It can also be started manually from the Actions tab.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000/](http://localhost:3000/) in the built-in Simple Browser (`Cmd/Ctrl + Shift + P > Simple Browser: Show`) to view your running application.
+In the repository settings, open Pages and select GitHub Actions as the Build and deployment source.
 
-The page will reload automatically when you make changes.\
-You may also see any lint errors in the console.
+## CV synchronization
 
-### `npm test`
+The Update CV from Google Docs workflow exports the Google Docs source document to public/cv.pdf every day. It also supports manual runs from the Actions tab.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+One-time setup:
 
-### `npm run build`
+1. Create a Google Cloud project and enable the Google Drive API.
+2. Create a service account.
+3. Share the CV document with the service account email address as a Viewer.
+4. Create a JSON key for the service account.
+5. In the repository, open Settings, then Secrets and variables, then Actions. Add a repository secret named GOOGLE_SERVICE_ACCOUNT_JSON and paste the JSON key contents into it.
+6. Run Actions, then Update CV from Google Docs, then Run workflow to test the export.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+The workflow uses the read-only Google Drive scope and checks the PDF signature before replacing the existing file. If export fails or the response is not a PDF, the previous CV file is left untouched. When the export succeeds, the workflow commits the updated PDF if it changed, then rebuilds and deploys the site.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-## Learn More
-
-You can learn more in the [Vite documentation](https://vitejs.dev/guide/).
-
-To learn Vitest, a Vite-native testing framework, go to [Vitest documentation](https://vitest.dev/guide/)
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://sambitsahoo.com/blog/vite-code-splitting-that-works.html](https://sambitsahoo.com/blog/vite-code-splitting-that-works.html)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://github.com/btd/rollup-plugin-visualizer#rollup-plugin-visualizer](https://github.com/btd/rollup-plugin-visualizer#rollup-plugin-visualizer)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://dev.to/hamdankhan364/simplifying-progressive-web-app-pwa-development-with-vite-a-beginners-guide-38cf](https://dev.to/hamdankhan364/simplifying-progressive-web-app-pwa-development-with-vite-a-beginners-guide-38cf)
-
-### Advanced Configuration
-
-This section has moved here: [https://vitejs.dev/guide/build.html#advanced-base-options](https://vitejs.dev/guide/build.html#advanced-base-options)
-
-### Deployment
-
-This section has moved here: [https://vitejs.dev/guide/build.html](https://vitejs.dev/guide/build.html)
-
-### Troubleshooting
-
-This section has moved here: [https://vitejs.dev/guide/troubleshooting.html](https://vitejs.dev/guide/troubleshooting.html)
+Treat the service-account key like a password. Do not commit it or send it in chat. Workload Identity Federation is a more secure alternative to a long-lived JSON key and can be configured later.
