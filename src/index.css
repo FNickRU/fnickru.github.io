@@ -16,6 +16,22 @@
   --accent-hover: #435132;
   --button-text: #ffffff;
   --focus: #315ca8;
+  --ambient-one: rgba(159, 177, 129, 0.23);
+  --ambient-two: rgba(183, 201, 221, 0.19);
+  --terminal-bg: rgba(255, 255, 255, 0.78);
+  --terminal-header: rgba(239, 242, 235, 0.82);
+  --terminal-border: rgba(95, 111, 76, 0.2);
+  --terminal-border-hover: rgba(95, 111, 76, 0.42);
+  --terminal-divider: rgba(95, 111, 76, 0.13);
+  --terminal-shadow: rgba(55, 65, 44, 0.09);
+  --terminal-text: #30372b;
+  --terminal-muted: #78816f;
+  --terminal-prompt: #66834c;
+  --terminal-command: #586d45;
+  --terminal-status: #34845e;
+  --terminal-dot-one: #e58d83;
+  --terminal-dot-two: #e5bd69;
+  --terminal-dot-three: #7eae82;
 }
 
 :root[data-theme="dark"] {
@@ -29,6 +45,22 @@
   --accent-hover: #b6c99d;
   --button-text: #151714;
   --focus: #c4d7ff;
+  --ambient-one: rgba(110, 139, 78, 0.18);
+  --ambient-two: rgba(84, 113, 151, 0.16);
+  --terminal-bg: rgba(27, 31, 25, 0.88);
+  --terminal-header: rgba(35, 41, 32, 0.92);
+  --terminal-border: rgba(163, 183, 138, 0.2);
+  --terminal-border-hover: rgba(163, 183, 138, 0.42);
+  --terminal-divider: rgba(163, 183, 138, 0.14);
+  --terminal-shadow: rgba(0, 0, 0, 0.25);
+  --terminal-text: #e2e9d9;
+  --terminal-muted: #98a58c;
+  --terminal-prompt: #a3c181;
+  --terminal-command: #c4d6af;
+  --terminal-status: #79c49a;
+  --terminal-dot-one: #d77f76;
+  --terminal-dot-two: #d8b461;
+  --terminal-dot-three: #78a77c;
 }
 
 * {
@@ -42,12 +74,41 @@ html {
 }
 
 body {
+  position: relative;
+  isolation: isolate;
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
+  overflow-x: hidden;
   background: var(--background);
   color: var(--text);
-  transition: background 160ms ease, color 160ms ease;
+  transition: background 220ms ease, color 220ms ease;
+}
+
+body::before,
+body::after {
+  position: fixed;
+  z-index: -1;
+  width: min(70vw, 760px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+  filter: blur(90px);
+  opacity: 0.8;
+  transition: background 300ms ease, opacity 300ms ease;
+}
+
+body::before {
+  top: -36%;
+  left: -22%;
+  background: radial-gradient(circle, var(--ambient-one) 0%, transparent 68%);
+}
+
+body::after {
+  right: -28%;
+  bottom: -42%;
+  background: radial-gradient(circle, var(--ambient-two) 0%, transparent 68%);
 }
 
 button,
