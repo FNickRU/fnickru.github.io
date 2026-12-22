@@ -255,6 +255,11 @@ h1 {
   color: var(--terminal-text); font: inherit; caret-color: var(--terminal-prompt);
 }
 .terminal-input-line input::placeholder { color: var(--terminal-muted); opacity: .8; }
+.terminal-input-line input:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
 .terminal-input-line button {
   border: 0; border-radius: 5px; padding: 2px 9px; background: var(--terminal-button);
   color: var(--terminal-button-text); cursor: pointer; font: inherit;
