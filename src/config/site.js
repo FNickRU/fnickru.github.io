@@ -8,6 +8,7 @@ const site = {
   linkedin: "https://www.linkedin.com/in/stanislav-maiorov/",
   instagram: "https://www.instagram.com/fnickru",
   cvPath: "/cv.pdf",
+  cvLabel: "2026/Dec",
 };
 
 export default site;
