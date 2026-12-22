@@ -3,10 +3,14 @@ import site from "./config/site";
 import "./App.css";
 
 function getInitialTheme() {
-  const savedTheme = window.localStorage.getItem("theme");
-  if (savedTheme === "light" || savedTheme === "dark") return savedTheme;
+  try {
+    const savedTheme = window.localStorage.getItem("theme");
+    if (savedTheme === "light" || savedTheme === "dark") return savedTheme;
+  } catch {
+    // Storage may be unavailable in private or restricted browsing contexts.
+  }
 
-  return window.matchMedia("(prefers-color-scheme: dark)").matches
+  return window.matchMedia?.("(prefers-color-scheme: dark)").matches
     ? "dark"
     : "light";
 }
@@ -48,6 +52,7 @@ function TerminalCard() {
   const runCommand = (rawCommand) => {
     const command = rawCommand.trim().toLowerCase();
     if (!command) return;
+
     const responses = {
       whoami: "Stanislav Maiorov / Backend Developer",
       stack: "Erlang · C++ · Elixir · MySQL",
@@ -55,14 +60,19 @@ function TerminalCard() {
       help: "Available commands: whoami, stack, location, help, clear",
       clear: null,
     };
+
     if (command === "clear") {
       setHistory([]);
     } else {
-      setHistory((items) => [...items, {
-        command: rawCommand.trim(),
-        output: responses[command] ?? `command not found: ${command}. Try 'help'.`,
-      }]);
+      setHistory((items) => [
+        ...items,
+        {
+          command: rawCommand.trim(),
+          output: responses[command] ?? `command not found: ${command}. Try 'help'.`,
+        },
+      ].slice(-100));
     }
+
     setInput("");
   };
 
@@ -73,13 +83,15 @@ function TerminalCard() {
         <span className="terminal-caption">stanislav@tokyo — zsh</span>
         <span className="terminal-status">● interactive</span>
       </div>
-      <div className="terminal-body" aria-live="polite">
-        {history.map((entry, index) => (
-          <div className="terminal-entry" key={`${index}-${entry.command}`}>
-            <p className="terminal-line"><span className="terminal-prompt">$</span><span className="terminal-command">{entry.command}</span></p>
-            <p className="terminal-output">{entry.output}</p>
-          </div>
-        ))}
+      <div className="terminal-body">
+        <div className="terminal-log" role="log" aria-label="Terminal output" aria-live="polite" aria-relevant="additions" aria-atomic="false">
+          {history.map((entry, index) => (
+            <div className="terminal-entry" key={`${index}-${entry.command}`}>
+              <p className="terminal-line"><span className="terminal-prompt">$</span><span className="terminal-command">{entry.command}</span></p>
+              <p className="terminal-output">{entry.output}</p>
+            </div>
+          ))}
+        </div>
         <form className="terminal-input-line" onSubmit={(event) => { event.preventDefault(); runCommand(input); }}>
           <label className="terminal-prompt" htmlFor="terminal-command-input">$</label>
           <input
@@ -104,7 +116,12 @@ function App() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    window.localStorage.setItem("theme", theme);
+
+    try {
+      window.localStorage.setItem("theme", theme);
+    } catch {
+      // The selected theme still works for this session if storage is unavailable.
+    }
 
     const themeColor = theme === "dark" ? "#151a2b" : "#f5f8ff";
     document
@@ -146,7 +163,7 @@ function App() {
       <section className="intro" aria-labelledby="intro-title">
         <div className="intro-copy">
           <p className="eyebrow">
-            <span className="status-dot" />
+            <span className="status-dot" aria-hidden="true" />
             {site.location}
           </p>
           <h1 id="intro-title">
