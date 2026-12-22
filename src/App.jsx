@@ -105,6 +105,11 @@ function App() {
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     window.localStorage.setItem("theme", theme);
+
+    const themeColor = theme === "dark" ? "#151a2b" : "#f5f8ff";
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", themeColor);
   }, [theme]);
 
   const toggleTheme = () => {
@@ -131,6 +136,7 @@ function App() {
             onClick={toggleTheme}
             aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
             title={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+            aria-pressed={theme === "dark"}
           >
             <span aria-hidden="true">{theme === "dark" ? "☀" : "☾"}</span>
           </button>
@@ -154,7 +160,7 @@ function App() {
               Get in touch <span aria-hidden="true">↗</span>
             </a>
             <a className="button button-secondary" href={site.cvPath} target="_blank" rel="noreferrer">
-              View CV (2026/Dec) <span aria-hidden="true">↗</span>
+              View CV ({site.cvLabel}) <span aria-hidden="true">↗</span>
             </a>
           </div>
         </div>
