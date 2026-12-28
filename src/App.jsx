@@ -2,6 +2,75 @@ import { useEffect, useState } from "react";
 import site from "./config/site";
 import "./App.css";
 
+const translations = {
+  en: {
+    langName: "English",
+    greeting: <>Hi, I’m <span className="name-highlight">Stanislav.</span></>,
+    role: "Backend Developer",
+    tagline: "Just another developer in Tokyo.",
+    contact: "Get in touch",
+    cv: "View CV",
+    terminalLabel: "Interactive developer terminal",
+    terminalStatus: "● interactive",
+    terminalPlaceholder: "type 'help' and press Enter",
+    runCommand: "Run command",
+    terminal: {
+      whoami: "Stanislav Maiorov / Backend Developer",
+      stack: "Erlang · C++ · Elixir · MySQL",
+      location: "Tokyo, Japan",
+      help: "Available commands: whoami, stack, location, help, clear",
+      notFound: (command) => `command not found: ${command}. Try 'help'.`,
+    },
+    switchTheme: (theme) => `Switch to ${theme} theme`,
+    github: "GitHub profile",
+    social: "Social links",
+  },
+  jp: {
+    langName: "日本語",
+    greeting: <>こんにちは、<span className="name-highlight">Stanislav</span>です。</>,
+    role: "バックエンドエンジニア",
+    tagline: "東京で開発を続ける、ひとりのエンジニア。",
+    contact: "お問い合わせ",
+    cv: "履歴書を見る",
+    terminalLabel: "開発者ターミナル（デモ）",
+    terminalStatus: "● interactive",
+    terminalPlaceholder: "'help' と入力して Enter",
+    runCommand: "コマンドを実行",
+    terminal: {
+      whoami: "Stanislav Maiorov / バックエンドエンジニア",
+      stack: "Erlang · C++ · Elixir · MySQL",
+      location: "東京都、日本",
+      help: "使用できるコマンド: whoami, stack, location, help, clear",
+      notFound: (command) => `コマンドが見つかりません: ${command}。'help' をお試しください。`,
+    },
+    switchTheme: (theme) => `${theme === "dark" ? "ライト" : "ダーク"}テーマに切り替え`,
+    github: "GitHubプロフィール",
+    social: "ソーシャルリンク",
+  },
+  ru: {
+    langName: "Русский",
+    greeting: <>Привет, я <span className="name-highlight">Станислав.</span></>,
+    role: "Backend-разработчик",
+    tagline: "Просто разработчик в Токио.",
+    contact: "Написать",
+    cv: "Открыть резюме",
+    terminalLabel: "Интерактивный терминал разработчика",
+    terminalStatus: "● интерактивный",
+    terminalPlaceholder: "введите 'help' и нажмите Enter",
+    runCommand: "Выполнить команду",
+    terminal: {
+      whoami: "Stanislav Maiorov / Backend-разработчик",
+      stack: "Erlang · C++ · Elixir · MySQL",
+      location: "Токио, Япония",
+      help: "Команды: whoami, stack, location, help, clear",
+      notFound: (command) => `Команда не найдена: ${command}. Попробуйте 'help'.`,
+    },
+    switchTheme: (theme) => `Переключить на ${theme === "dark" ? "светлую" : "тёмную"} тему`,
+    github: "Профиль GitHub",
+    social: "Ссылки на соцсети",
+  },
+};
+
 function getInitialTheme() {
   try {
     const savedTheme = window.localStorage.getItem("theme");
@@ -15,6 +84,16 @@ function getInitialTheme() {
     : "light";
 }
 
+function getInitialLanguage() {
+  try {
+    const savedLanguage = window.localStorage.getItem("language");
+    if (savedLanguage in translations) return savedLanguage;
+  } catch {
+    // Language selection still works for this session if storage is unavailable.
+  }
+  return "en";
+}
+
 function GithubIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -26,14 +105,7 @@ function GithubIcon() {
 function LocationIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path
-        d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+      <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
       <circle cx="12" cy="10" r="2.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
     </svg>
   );
@@ -57,25 +129,17 @@ function InstagramIcon() {
   );
 }
 
-function TerminalCard() {
+function TerminalCard({ t }) {
   const [history, setHistory] = useState([
-    { command: "whoami", output: "Stanislav Maiorov / Backend Developer" },
-    { command: "stack", output: "Erlang · C++ · Elixir · MySQL" },
-    { command: "location", output: "Tokyo, Japan" },
+    { command: "whoami", outputKey: "whoami" },
+    { command: "stack", outputKey: "stack" },
+    { command: "location", outputKey: "location" },
   ]);
   const [input, setInput] = useState("");
 
   const runCommand = (rawCommand) => {
     const command = rawCommand.trim().toLowerCase();
     if (!command) return;
-
-    const responses = {
-      whoami: "Stanislav Maiorov / Backend Developer",
-      stack: "Erlang · C++ · Elixir · MySQL",
-      location: "Tokyo, Japan",
-      help: "Available commands: whoami, stack, location, help, clear",
-      clear: null,
-    };
 
     if (command === "clear") {
       setHistory([]);
@@ -84,27 +148,27 @@ function TerminalCard() {
         ...items,
         {
           command: rawCommand.trim(),
-          output: responses[command] ?? `command not found: ${command}. Try 'help'.`,
+          outputKey: translations.en.terminal[command] ? command : "notFound",
+          unknownCommand: command,
         },
       ].slice(-100));
     }
-
     setInput("");
   };
 
   return (
-    <section className="terminal-card" aria-label="Interactive developer terminal">
+    <section className="terminal-card" aria-label={t.terminalLabel}>
       <div className="terminal-topbar">
         <div className="terminal-lights" aria-hidden="true"><span /><span /><span /></div>
         <span className="terminal-caption">stanislav@tokyo — zsh</span>
-        <span className="terminal-status">● interactive</span>
+        <span className="terminal-status">{t.terminalStatus}</span>
       </div>
       <div className="terminal-body">
-        <div className="terminal-log" role="log" aria-label="Terminal output" aria-live="polite" aria-relevant="additions" aria-atomic="false">
+        <div className="terminal-log" role="log" aria-label={t.terminalLabel} aria-live="polite" aria-relevant="additions" aria-atomic="false">
           {history.map((entry, index) => (
             <div className="terminal-entry" key={`${index}-${entry.command}`}>
               <p className="terminal-line"><span className="terminal-prompt">$</span><span className="terminal-command">{entry.command}</span></p>
-              <p className="terminal-output">{entry.output}</p>
+              <p className="terminal-output">{entry.outputKey === "notFound" ? t.terminal.notFound(entry.unknownCommand) : t.terminal[entry.outputKey]}</p>
             </div>
           ))}
         </div>
@@ -112,15 +176,15 @@ function TerminalCard() {
           <label className="terminal-prompt" htmlFor="terminal-command-input">$</label>
           <input
             id="terminal-command-input"
-            aria-label="Terminal command"
+            aria-label={t.runCommand}
             autoComplete="off"
             autoCapitalize="none"
             spellCheck="false"
             value={input}
             onChange={(event) => setInput(event.target.value)}
-            placeholder="type 'help' and press Enter"
+            placeholder={t.terminalPlaceholder}
           />
-          <button type="submit" aria-label="Run command">↵</button>
+          <button type="submit" aria-label={t.runCommand}>↵</button>
         </form>
       </div>
     </section>
@@ -129,21 +193,28 @@ function TerminalCard() {
 
 function App() {
   const [theme, setTheme] = useState(getInitialTheme);
+  const [language, setLanguage] = useState(getInitialLanguage);
+  const t = translations[language];
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
+    document.documentElement.lang = language;
 
     try {
       window.localStorage.setItem("theme", theme);
+      window.localStorage.setItem("language", language);
     } catch {
-      // The selected theme still works for this session if storage is unavailable.
+      // Preferences still work for this session if storage is unavailable.
     }
 
     const themeColor = theme === "dark" ? "#151a2b" : "#f5f8ff";
-    document
-      .querySelector('meta[name="theme-color"]')
-      ?.setAttribute("content", themeColor);
-  }, [theme]);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", themeColor);
+    document.title = language === "jp"
+      ? "Stanislav Maiorov — バックエンドエンジニア"
+      : language === "ru"
+        ? "Stanislav Maiorov — Backend-разработчик"
+        : "Stanislav Maiorov — Backend Developer";
+  }, [theme, language]);
 
   const toggleTheme = () => {
     setTheme((currentTheme) => (currentTheme === "dark" ? "light" : "dark"));
@@ -153,24 +224,17 @@ function App() {
     <main className="page-shell">
       <header className="topbar">
         <div className="topbar-actions">
-          <a
-            className="icon-link github-link"
-            href={site.github}
-            target="_blank"
-            rel="noreferrer"
-            aria-label="GitHub profile"
-            title="GitHub"
-          >
+          <a className="icon-link github-link" href={site.github} target="_blank" rel="noreferrer" aria-label={t.github} title="GitHub">
             <GithubIcon />
           </a>
-          <button
-            className="theme-toggle"
-            type="button"
-            onClick={toggleTheme}
-            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
-            title={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
-            aria-pressed={theme === "dark"}
-          >
+          <nav className="language-switch" aria-label="Language">
+            {["en", "jp", "ru"].map((code) => (
+              <button key={code} type="button" className={language === code ? "language-button active" : "language-button"} onClick={() => setLanguage(code)} aria-pressed={language === code}>
+                {code.toUpperCase()}
+              </button>
+            ))}
+          </nav>
+          <button className="theme-toggle" type="button" onClick={toggleTheme} aria-label={t.switchTheme(theme)} title={t.switchTheme(theme)} aria-pressed={theme === "dark"}>
             <span aria-hidden="true">{theme === "dark" ? "☀" : "☾"}</span>
           </button>
         </div>
@@ -182,33 +246,21 @@ function App() {
             <LocationIcon />
             {site.location}
           </p>
-          <h1 id="intro-title">
-            Hi, I’m <span className="name-highlight">Stanislav.</span>
-          </h1>
-          <p className="role">{site.role}</p>
-          <p className="tagline">{site.tagline}</p>
-
+          <h1 id="intro-title">{t.greeting}</h1>
+          <p className="role">{t.role}</p>
+          <p className="tagline">{t.tagline}</p>
           <div className="actions">
-            <a className="button button-primary" href={`mailto:${site.email}`}>
-              Get in touch <span aria-hidden="true">↗</span>
-            </a>
-            <a className="button button-secondary" href={site.cvPath} target="_blank" rel="noreferrer">
-              View CV ({site.cvLabel}) <span aria-hidden="true">↗</span>
-            </a>
+            <a className="button button-primary" href={`mailto:${site.email}`}>{t.contact} <span aria-hidden="true">↗</span></a>
+            <a className="button button-secondary" href={site.cvPath} target="_blank" rel="noreferrer">{t.cv} ({site.cvLabel}) <span aria-hidden="true">↗</span></a>
           </div>
         </div>
-
-        <TerminalCard />
+        <TerminalCard t={t} />
       </section>
 
       <footer className="footer">
-        <nav className="social-links" aria-label="Social links">
-          <a href={site.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn">
-            <LinkedInIcon />
-          </a>
-          <a href={site.instagram} target="_blank" rel="noreferrer" aria-label="Instagram" title="Instagram">
-            <InstagramIcon />
-          </a>
+        <nav className="social-links" aria-label={t.social}>
+          <a href={site.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn"><LinkedInIcon /></a>
+          <a href={site.instagram} target="_blank" rel="noreferrer" aria-label="Instagram" title="Instagram"><InstagramIcon /></a>
         </nav>
       </footer>
     </main>
