@@ -23,6 +23,22 @@ function GithubIcon() {
   );
 }
 
+function LocationIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="12" cy="10" r="2.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
+    </svg>
+  );
+}
+
 function LinkedInIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -163,7 +179,7 @@ function App() {
       <section className="intro" aria-labelledby="intro-title">
         <div className="intro-copy">
           <p className="eyebrow">
-            <span className="status-dot" aria-hidden="true" />
+            <LocationIcon />
             {site.location}
           </p>
           <h1 id="intro-title">
