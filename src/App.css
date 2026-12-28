@@ -39,6 +39,40 @@
   gap: 12px;
 }
 
+.language-switch {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+}
+
+.language-button {
+  min-width: 36px;
+  min-height: 32px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 160ms ease, color 160ms ease;
+}
+
+.language-button:hover {
+  color: var(--accent);
+}
+
+.language-button.active {
+  background: var(--accent);
+  color: var(--button-text);
+}
+
 .icon-link,
 .theme-toggle {
   width: 44px;
@@ -345,6 +379,15 @@ button:focus-visible {
 
   .topbar {
     min-height: 78px;
+  }
+
+  .topbar-actions {
+    gap: 7px;
+  }
+
+  .language-button {
+    min-width: 32px;
+    padding: 0 6px;
   }
 
   .intro {
