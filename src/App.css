@@ -93,12 +93,11 @@
   letter-spacing: 0.02em;
 }
 
-.status-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #35a879;
-  box-shadow: 0 0 0 4px color-mix(in srgb, #35a879 14%, transparent);
+.eyebrow svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  color: var(--accent);
 }
 
 h1 {
