@@ -4,7 +4,7 @@ import "./App.css";
 
 const translations = {
   en: {
-    langName: "English",
+    location: "Tokyo, Japan",
     greeting: <>Hi, I’m <span className="name-highlight">Stanislav.</span></>,
     role: "Backend Developer",
     tagline: "Just another developer in Tokyo.",
@@ -24,9 +24,10 @@ const translations = {
     switchTheme: (theme) => `Switch to ${theme} theme`,
     github: "GitHub profile",
     social: "Social links",
+    language: "Language",
   },
   jp: {
-    langName: "日本語",
+    location: "東京、日本",
     greeting: <>こんにちは、<span className="name-highlight">Stanislav</span>です。</>,
     role: "バックエンドエンジニア",
     tagline: "東京で開発を続ける、ひとりのエンジニア。",
@@ -46,9 +47,10 @@ const translations = {
     switchTheme: (theme) => `${theme === "dark" ? "ライト" : "ダーク"}テーマに切り替え`,
     github: "GitHubプロフィール",
     social: "ソーシャルリンク",
+    language: "言語",
   },
   ru: {
-    langName: "Русский",
+    location: "Токио, Япония",
     greeting: <>Привет, я <span className="name-highlight">Станислав.</span></>,
     role: "Backend-разработчик",
     tagline: "Просто разработчик в Токио.",
@@ -68,6 +70,7 @@ const translations = {
     switchTheme: (theme) => `Переключить на ${theme === "dark" ? "светлую" : "тёмную"} тему`,
     github: "Профиль GitHub",
     social: "Ссылки на соцсети",
+    language: "Язык",
   },
 };
 
@@ -78,16 +81,13 @@ function getInitialTheme() {
   } catch {
     // Storage may be unavailable in private or restricted browsing contexts.
   }
-
-  return window.matchMedia?.("(prefers-color-scheme: dark)").matches
-    ? "dark"
-    : "light";
+  return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
 function getInitialLanguage() {
   try {
     const savedLanguage = window.localStorage.getItem("language");
-    if (savedLanguage in translations) return savedLanguage;
+    if (savedLanguage && Object.hasOwn(translations, savedLanguage)) return savedLanguage;
   } catch {
     // Language selection still works for this session if storage is unavailable.
   }
@@ -140,7 +140,6 @@ function TerminalCard({ t }) {
   const runCommand = (rawCommand) => {
     const command = rawCommand.trim().toLowerCase();
     if (!command) return;
-
     if (command === "clear") {
       setHistory([]);
     } else {
@@ -148,7 +147,7 @@ function TerminalCard({ t }) {
         ...items,
         {
           command: rawCommand.trim(),
-          outputKey: translations.en.terminal[command] ? command : "notFound",
+          outputKey: ["whoami", "stack", "location", "help"].includes(command) ? command : "notFound",
           unknownCommand: command,
         },
       ].slice(-100));
@@ -174,16 +173,7 @@ function TerminalCard({ t }) {
         </div>
         <form className="terminal-input-line" onSubmit={(event) => { event.preventDefault(); runCommand(input); }}>
           <label className="terminal-prompt" htmlFor="terminal-command-input">$</label>
-          <input
-            id="terminal-command-input"
-            aria-label={t.runCommand}
-            autoComplete="off"
-            autoCapitalize="none"
-            spellCheck="false"
-            value={input}
-            onChange={(event) => setInput(event.target.value)}
-            placeholder={t.terminalPlaceholder}
-          />
+          <input id="terminal-command-input" aria-label={t.runCommand} autoComplete="off" autoCapitalize="none" spellCheck="false" value={input} onChange={(event) => setInput(event.target.value)} placeholder={t.terminalPlaceholder} />
           <button type="submit" aria-label={t.runCommand}>↵</button>
         </form>
       </div>
@@ -198,15 +188,13 @@ function App() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    document.documentElement.lang = language;
-
+    document.documentElement.lang = language === "jp" ? "ja" : language;
     try {
       window.localStorage.setItem("theme", theme);
       window.localStorage.setItem("language", language);
     } catch {
       // Preferences still work for this session if storage is unavailable.
     }
-
     const themeColor = theme === "dark" ? "#151a2b" : "#f5f8ff";
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", themeColor);
     document.title = language === "jp"
@@ -216,36 +204,24 @@ function App() {
         : "Stanislav Maiorov — Backend Developer";
   }, [theme, language]);
 
-  const toggleTheme = () => {
-    setTheme((currentTheme) => (currentTheme === "dark" ? "light" : "dark"));
-  };
+  const toggleTheme = () => setTheme((currentTheme) => currentTheme === "dark" ? "light" : "dark");
 
   return (
     <main className="page-shell">
       <header className="topbar">
         <div className="topbar-actions">
-          <a className="icon-link github-link" href={site.github} target="_blank" rel="noreferrer" aria-label={t.github} title="GitHub">
-            <GithubIcon />
-          </a>
-          <nav className="language-switch" aria-label="Language">
+          <a className="icon-link github-link" href={site.github} target="_blank" rel="noreferrer" aria-label={t.github} title="GitHub"><GithubIcon /></a>
+          <nav className="language-switch" aria-label={t.language}>
             {["en", "jp", "ru"].map((code) => (
-              <button key={code} type="button" className={language === code ? "language-button active" : "language-button"} onClick={() => setLanguage(code)} aria-pressed={language === code}>
-                {code.toUpperCase()}
-              </button>
+              <button key={code} type="button" className={language === code ? "language-button active" : "language-button"} onClick={() => setLanguage(code)} aria-pressed={language === code}>{code.toUpperCase()}</button>
             ))}
           </nav>
-          <button className="theme-toggle" type="button" onClick={toggleTheme} aria-label={t.switchTheme(theme)} title={t.switchTheme(theme)} aria-pressed={theme === "dark"}>
-            <span aria-hidden="true">{theme === "dark" ? "☀" : "☾"}</span>
-          </button>
+          <button className="theme-toggle" type="button" onClick={toggleTheme} aria-label={t.switchTheme(theme === "dark" ? "dark" : "light")} title={t.switchTheme(theme === "dark" ? "dark" : "light")} aria-pressed={theme === "dark"}><span aria-hidden="true">{theme === "dark" ? "☀" : "☾"}</span></button>
         </div>
       </header>
-
       <section className="intro" aria-labelledby="intro-title">
         <div className="intro-copy">
-          <p className="eyebrow">
-            <LocationIcon />
-            {site.location}
-          </p>
+          <p className="eyebrow"><LocationIcon />{t.location}</p>
           <h1 id="intro-title">{t.greeting}</h1>
           <p className="role">{t.role}</p>
           <p className="tagline">{t.tagline}</p>
@@ -256,7 +232,6 @@ function App() {
         </div>
         <TerminalCard t={t} />
       </section>
-
       <footer className="footer">
         <nav className="social-links" aria-label={t.social}>
           <a href={site.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn"><LinkedInIcon /></a>
