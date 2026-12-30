@@ -197,11 +197,34 @@ function App() {
     }
     const themeColor = theme === "dark" ? "#151a2b" : "#f5f8ff";
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", themeColor);
-    document.title = language === "jp"
-      ? "Stanislav Maiorov — バックエンドエンジニア"
-      : language === "ru"
-        ? "Stanislav Maiorov — Backend-разработчик"
-        : "Stanislav Maiorov — Backend Developer";
+    const metadata = {
+      en: {
+        title: "Stanislav Maiorov — Backend Developer",
+        description: "Stanislav Maiorov — backend developer in Tokyo. Just another developer in Tokyo.",
+        ogDescription: "Just another developer in Tokyo.",
+        locale: "en_US",
+      },
+      jp: {
+        title: "Stanislav Maiorov — バックエンドエンジニア",
+        description: "東京を拠点に活動するバックエンドエンジニア、Stanislav Maiorovのプロフィールです。",
+        ogDescription: "東京を拠点に、バックエンド開発に取り組んでいます。",
+        locale: "ja_JP",
+      },
+      ru: {
+        title: "Stanislav Maiorov — Backend-разработчик",
+        description: "Станислав Майоров — backend-разработчик из Токио. Просто ещё один разработчик из Токио.",
+        ogDescription: "Просто ещё один разработчик из Токио.",
+        locale: "ru_RU",
+      },
+    }[language];
+
+    document.title = metadata.title;
+    document.querySelector('meta[name="description"]')?.setAttribute("content", metadata.description);
+    document.querySelector('meta[property="og:title"]')?.setAttribute("content", metadata.title);
+    document.querySelector('meta[property="og:description"]')?.setAttribute("content", metadata.ogDescription);
+    document.querySelector('meta[property="og:locale"]')?.setAttribute("content", metadata.locale);
+    document.querySelector('meta[name="twitter:title"]')?.setAttribute("content", metadata.title);
+    document.querySelector('meta[name="twitter:description"]')?.setAttribute("content", metadata.ogDescription);
   }, [theme, language]);
 
   const toggleTheme = () => setTheme((currentTheme) => currentTheme === "dark" ? "light" : "dark");
