@@ -188,6 +188,22 @@ function App() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
+
+    // Use the Tokyo calendar so the seasonal theme switches on the intended dates.
+    const tokyoDate = new Intl.DateTimeFormat("en-US", {
+      timeZone: "Asia/Tokyo",
+      month: "numeric",
+      day: "numeric",
+    }).formatToParts(new Date());
+    const month = Number(tokyoDate.find((part) => part.type === "month")?.value);
+    const day = Number(tokyoDate.find((part) => part.type === "day")?.value);
+    const isHolidaySeason = (month === 12 && day >= 24) || (month === 1 && day <= 7);
+    if (isHolidaySeason) {
+      document.documentElement.dataset.season = "winter-holiday";
+    } else {
+      delete document.documentElement.dataset.season;
+    }
+
     document.documentElement.lang = language === "jp" ? "ja" : language;
     try {
       window.localStorage.setItem("theme", theme);
