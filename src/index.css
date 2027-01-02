@@ -127,3 +127,79 @@ button {
 ::selection {
   background: color-mix(in srgb, var(--accent) 28%, transparent);
 }
+
+
+/* Seasonal palette: automatically enabled from Dec 24 through Jan 7 (Tokyo time). */
+:root[data-season="winter-holiday"] {
+  --background: #f5f7f1;
+  --surface: #fffefa;
+  --text: #20382f;
+  --muted: #687b70;
+  --border: #d9e4d9;
+  --accent: #a33f4b;
+  --accent-hover: #87313d;
+  --button-text: #ffffff;
+  --focus: #9a3442;
+  --ambient-one: rgba(72, 126, 91, 0.25);
+  --ambient-two: rgba(190, 71, 85, 0.22);
+  --terminal-bg: rgba(255, 254, 250, 0.92);
+  --terminal-button: #a33f4b;
+  --terminal-button-text: #ffffff;
+  --terminal-header: rgba(231, 239, 229, 0.96);
+  --terminal-border: rgba(73, 117, 83, 0.25);
+  --terminal-border-hover: rgba(73, 117, 83, 0.48);
+  --terminal-divider: rgba(73, 117, 83, 0.16);
+  --terminal-shadow: rgba(55, 83, 62, 0.13);
+  --terminal-text: #293d32;
+  --terminal-muted: #718276;
+  --terminal-prompt: #a33f4b;
+  --terminal-command: #356b4d;
+  --terminal-status: #397e58;
+  --terminal-dot-one: #c86b70;
+  --terminal-dot-two: #d5b45d;
+  --terminal-dot-three: #6c9b77;
+}
+
+:root[data-theme="dark"][data-season="winter-holiday"] {
+  --background: #17231f;
+  --surface: #22332c;
+  --text: #f1f4eb;
+  --muted: #b4c2b7;
+  --border: #3b5145;
+  --accent: #e39a9b;
+  --accent-hover: #f0b2b0;
+  --button-text: #2a2022;
+  --focus: #f1c4b7;
+  --ambient-one: rgba(64, 132, 91, 0.28);
+  --ambient-two: rgba(174, 65, 79, 0.22);
+  --terminal-bg: rgba(25, 39, 33, 0.94);
+  --terminal-button: #d98b91;
+  --terminal-button-text: #241d20;
+  --terminal-header: rgba(36, 55, 45, 0.96);
+  --terminal-border: rgba(153, 190, 157, 0.25);
+  --terminal-border-hover: rgba(184, 211, 177, 0.48);
+  --terminal-divider: rgba(153, 190, 157, 0.17);
+  --terminal-shadow: rgba(0, 0, 0, 0.28);
+  --terminal-text: #e8efe5;
+  --terminal-muted: #aebfae;
+  --terminal-prompt: #e5a0a2;
+  --terminal-command: #b9d7b7;
+  --terminal-status: #8ac69a;
+  --terminal-dot-one: #c8797b;
+  --terminal-dot-two: #d1b16b;
+  --terminal-dot-three: #7eae88;
+}
+
+:root[data-season="winter-holiday"] .topbar::after {
+  content: "✦";
+  margin-left: auto;
+  color: var(--accent);
+  font-size: 1.15rem;
+  opacity: 0.8;
+}
+
+@media (max-width: 600px) {
+  :root[data-season="winter-holiday"] .topbar::after {
+    font-size: 0.95rem;
+  }
+}
